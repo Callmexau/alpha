@@ -1232,53 +1232,9 @@ section[id] {
   transform: scale(1.05);
 }
 
-/* Hover Overlay Éditorial */
+/* Overlay masqué : photos 100 % pures sans texte (métadonnées conservées pour la Lightbox) */
 .gallery-item-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(14, 14, 16, 0.85) 0%, rgba(14, 14, 16, 0.1) 60%, transparent 100%);
-  opacity: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 1.5rem;
-  transition: opacity 0.35s ease;
-}
-
-.gallery-item:hover .gallery-item-overlay {
-  opacity: 1;
-}
-
-.item-category {
-  color: var(--brand-red);
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-}
-
-.item-title {
-  font-family: var(--font-serif-title);
-  color: #FFFFFF;
-  font-size: 1.15rem;
-  font-weight: 500;
-}
-
-.item-badge-action {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #FFFFFF;
-  font-size: 0.9rem;
+  display: none;
 }
 
 /* ==========================================================================
@@ -2215,18 +2171,8 @@ section[id] {
    RESPONSIVE DESIGN (DESKTOPS COMPACTS, TABLETTES & SMARTPHONES)
    ========================================================================== */
 
-/* Tactile : rendre les légendes galerie & contrôles vidéo accessibles sans survol */
+/* Tactile : garder les contrôles vidéo accessibles sans survol */
 @media (hover: none) {
-  .gallery-item-overlay {
-    opacity: 1;
-    background: linear-gradient(to top, rgba(14, 14, 16, 0.72) 0%, transparent 55%);
-    padding: 1rem;
-  }
-  .item-badge-action {
-    opacity: 0.9;
-    width: 32px;
-    height: 32px;
-  }
   .custom-video-controls {
     opacity: 1;
   }
