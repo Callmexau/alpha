@@ -1,0 +1,7 @@
+# Dossier source brut non utilisé par le site (évite de doubler le poids du dépôt : ~89 Mo)
+Nouveau dossier/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
