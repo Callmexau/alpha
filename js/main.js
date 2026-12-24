@@ -108,26 +108,56 @@ function initMobileMenu() {
 }
 
 /* ==========================================================================
-   3. LECTEUR VIDÉO DU FONDATEUR (RACHID ZINDWEMBA)
+   3. LECTEUR VIDÉO DU FONDATEUR (RACHID ZIDWEMBA)
    ========================================================================== */
 function initFounderVideo() {
+  const wrapper = document.getElementById('founderVideoWrapper');
   const video = document.getElementById('founderVideo');
   const playOverlay = document.getElementById('founderPlayOverlay');
-  const playBtn = document.getElementById('founderPlayBtn');
   const togglePlayBtn = document.getElementById('founderTogglePlay');
   const toggleMuteBtn = document.getElementById('founderToggleMute');
+  const progressBar = document.getElementById('founderProgressBar');
+  const progressFill = document.getElementById('founderProgressFill');
+  const timeDisplay = document.getElementById('founderTimeDisplay');
 
   if (!video || !playOverlay) return;
 
+  const ICONS = {
+    play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-left:1px;"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+    pause: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    volumeOn: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+    volumeOff: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>',
+  };
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  }
+
+  function updatePlayUI(isPlaying) {
+    if (togglePlayBtn) {
+      swapTextWithBlur(togglePlayBtn, isPlaying ? ICONS.pause : ICONS.play);
+      togglePlayBtn.setAttribute('aria-label', isPlaying ? 'Mettre en pause' : 'Lire la vidéo');
+      togglePlayBtn.setAttribute('title', isPlaying ? 'Pause' : 'Lire');
+    }
+    if (wrapper) {
+      wrapper.classList.toggle('is-paused', !isPlaying);
+    }
+  }
+
   function togglePlay() {
     if (video.paused || video.ended) {
-      video.play();
+      if (wrapper) wrapper.classList.add('is-started');
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
       playOverlay.classList.add('playing');
-      swapTextWithBlur(togglePlayBtn, '⏸︎ Pause');
+      updatePlayUI(true);
     } else {
       video.pause();
       playOverlay.classList.remove('playing');
-      swapTextWithBlur(togglePlayBtn, '▶ Lire');
+      updatePlayUI(false);
     }
   }
 
@@ -143,13 +173,34 @@ function initFounderVideo() {
   if (toggleMuteBtn) {
     toggleMuteBtn.addEventListener('click', () => {
       video.muted = !video.muted;
-      swapTextWithBlur(toggleMuteBtn, video.muted ? '🔇 Son coupé' : '🔊 Avec son');
+      swapTextWithBlur(toggleMuteBtn, video.muted ? ICONS.volumeOff : ICONS.volumeOn);
+      toggleMuteBtn.setAttribute('aria-label', video.muted ? 'Activer le son' : 'Couper le son');
+      toggleMuteBtn.setAttribute('title', video.muted ? 'Activer le son' : 'Couper le son');
+    });
+  }
+
+  video.addEventListener('timeupdate', () => {
+    if (!video.duration) return;
+    const pct = (video.currentTime / video.duration) * 100;
+    if (progressFill) progressFill.style.width = `${pct}%`;
+    if (progressBar) progressBar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    if (timeDisplay) {
+      timeDisplay.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
+    }
+  });
+
+  if (progressBar) {
+    progressBar.addEventListener('click', (e) => {
+      if (!video.duration) return;
+      const rect = progressBar.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      video.currentTime = ratio * video.duration;
     });
   }
 
   video.addEventListener('ended', () => {
     playOverlay.classList.remove('playing');
-    swapTextWithBlur(togglePlayBtn, '▶ Revoir');
+    updatePlayUI(false);
   });
 }
 
